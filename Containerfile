@@ -30,7 +30,7 @@
 # share one ARG between two FROMs.
 #
 ARG BASE_IMAGE="ghcr.io/ublue-os/kinoite-main"
-ARG BASE_TAG="latest@sha256:7227939ae8d748b747ce80e9e7edfbe0231c84744ead55fba00281610659505e"
+ARG BASE_TAG="latest@sha256:a776c2bf0aeef23933b106950678839a4adcb0367ca22f092c7d6a5154d24f37"
 
 # akmods ships prebuilt, MOK-signed out-of-tree modules built against the *exact*
 # kernel in the base. A scratch image with no shell — the RPMs are bind-mounted below.
