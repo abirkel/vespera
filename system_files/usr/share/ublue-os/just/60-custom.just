@@ -63,7 +63,7 @@ image-status:
     # kmod-yeetmouse-<kernel version>, so an rpm -q on "kmod-<m>-$(uname -r)" reported
     # v4l2loopback as missing when its .ko was present and loadable. modinfo asks the
     # running kernel's module set directly and does not care how the RPM is named.
-    for m in v4l2loopback yeetmouse; do
+    for m in v4l2loopback yeetmouse nct6687; do
       if modinfo -k "$(uname -r)" "${m}" >/dev/null 2>&1; then
         echo "  ${m} : ${green}built for this kernel${normal}"
       else

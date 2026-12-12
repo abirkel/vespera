@@ -152,3 +152,46 @@ else
 
     dnf5 -y config-manager setopt "${yeetmouse_repo}".enabled=0
 fi
+
+# ---------------------------------------------------------------------------
+# nct6687d — fan control for NCT6686D / NCT6687D-R Super-I/O chips (many ASRock, MSI and
+# ASUS boards). coolercontrold modprobes it for those chips; the in-tree nct6683 driver is
+# read-only. akmods' `main` flavor does not build it and Terra only ships an akmod (which
+# needs akmods and rpm-build), so it is built here from a pinned upstream commit. Bump
+# NCT6687D_COMMIT by hand to take a newer driver.
+#
+# FATAL like the kmods above: a failed build must not publish an image that silently lost
+# fan control. ENABLE_NCT6687D=0 skips it. The module is unsigned, so Secure Boot rejects it.
+# ---------------------------------------------------------------------------
+NCT6687D_COMMIT="3e4861052c5d7931e66b6cb6a6484e733ff8a419"
+
+if [[ "${ENABLE_NCT6687D:-1}" != "1" ]]; then
+    info "nct6687d: disabled by ENABLE_NCT6687D=0"
+else
+    # Packages the build adds are removed again; gcc and make are already in the image.
+    # libzstd-devel also upgrades libzstd to the repo version, which stays.
+    pkgs_before="$(rpm -qa --qf '%{NAME}\n' | sort -u)"
+    retry 3 15 dnf5 -y install "kernel-devel-${KVER}" gcc make elfutils-libelf-devel
+
+    kdir="/usr/src/kernels/${KVER}"
+    src="$(mktemp -d)"
+    git -C "${src}" init -q
+    retry 3 15 git -C "${src}" fetch -q --depth 1 \
+        https://github.com/Fred78290/nct6687d.git "${NCT6687D_COMMIT}"
+    git -C "${src}" checkout -q FETCH_HEAD
+
+    make -C "${kdir}" "M=${src}" modules
+    # CONFIG_MODULE_SIG_ALL= because kernel-devel has no signing key to sign with.
+    make -C "${kdir}" "M=${src}" INSTALL_MOD_DIR=extra/nct6687d INSTALL_MOD_STRIP=1 \
+        CONFIG_MODULE_SIG_ALL= modules_install
+    rm -rf "${src}"
+
+    [[ "$(modinfo -k "${KVER}" -F vermagic nct6687 2>/dev/null)" == "${KVER} "* ]] \
+        || die "nct6687d was built but modinfo does not find it for ${KVER}"
+    info "nct6687d installed for ${KVER}"
+
+    pkgs_after="$(rpm -qa --qf '%{NAME}\n' | sort -u)"
+    pkgs_added="$(comm -13 <(printf '%s\n' "${pkgs_before}") <(printf '%s\n' "${pkgs_after}"))"
+    # shellcheck disable=SC2086  # one package name per word
+    [[ -z "${pkgs_added}" ]] || dnf5 -y remove --no-autoremove ${pkgs_added}
+fi

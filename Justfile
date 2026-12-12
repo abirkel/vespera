@@ -186,7 +186,7 @@ build tag=default_tag:
         --file Containerfile \
         .
 
-# Build without the slow optional extras (MS fonts, yeetmouse kmod)
+# Build without the slow optional extras (MS fonts, yeetmouse and nct6687d kmods)
 build-fast tag="fast":
     podman build \
         --tag "{{ image_name }}:{{ tag }}" \
@@ -195,6 +195,7 @@ build-fast tag="fast":
         --build-arg "IMAGE_REGISTRY={{ image_registry }}" \
         --build-arg "ENABLE_MSFONTS=0" \
         --build-arg "ENABLE_YEETMOUSE=0" \
+        --build-arg "ENABLE_NCT6687D=0" \
         --file Containerfile \
         .
 
