@@ -38,7 +38,7 @@ build_files/
   00-dnf-policy.sh             install_weak_deps=False  (must be first)
   10-packages-fedora.sh        Fedora packages, one transaction
   20-packages-thirdparty.sh    negativo17, Terra, COPRs, ScopeBuddy, cicpoffs
-  30-kmods.sh                  v4l2loopback (akmods), yeetmouse
+  30-kmods.sh                  v4l2loopback (akmods), yeetmouse, nct6687d (built from source)
   40-fonts.sh                  Nerd Fonts, core fonts
   50-flatpaks.sh               validates the preinstall.d declarations
   60-system-config.sh          system_files/, groups, samba, /etc hygiene
@@ -69,7 +69,7 @@ shred -u cosign.key
 ```bash
 just check          # syntax, shellcheck, yaml, toml, layout — what CI runs first
 just build          # full local build (~40 GB free)
-just build-fast     # skips MS fonts and the yeetmouse kmod
+just build-fast     # skips MS fonts and the yeetmouse and nct6687d kmods
 just rechunk        # split into per-package layers (see Update download size)
 just diff-base      # package diff against kinoite-main
 ```

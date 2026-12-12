@@ -80,6 +80,7 @@ ARG IMAGE_TAG="testing"
 # Opt-in extras. Set to 0 in the workflow to skip.
 ARG ENABLE_MSFONTS="1"
 ARG ENABLE_YEETMOUSE="1"
+ARG ENABLE_NCT6687D="1"
 
 # nvidia.sh runs first, before 00-dnf-policy.sh, so the NVIDIA set resolves as it did
 # in kinoite-nvidia. 99-cleanup.sh's cleanup and commit cover both.
