@@ -167,7 +167,7 @@ jobs:
 
       - name: Install ORAS
         if: steps.inflight.outputs.skip != 'true'
-        uses: oras-project/setup-oras@ac735097e22fe643015b0d19645f7c9a69942128 # v2.0.4
+        uses: oras-project/setup-oras@7aaaa39a92a58d993bf61fb110ec1fe52ce4b965 # v2.0.5
 
       - name: Log in to GHCR (oras)
         if: steps.inflight.outputs.skip != 'true'
@@ -485,7 +485,7 @@ jobs:
       - name: Push relabeled image
         id: push
         if: steps.inflight.outputs.skip != 'true' && steps.decide.outputs.do_promote == 'true'
-        uses: redhat-actions/push-to-registry@94ade333c38ecc0e60e94785125d9a52ca423b37 # v3.0.0
+        uses: redhat-actions/push-to-registry@8574edeb4472e7345a0730cd12948183718000d3 # v3.0.1
         with:
           image: ${{ env.IMAGE_NAME }}
           tags: >-
@@ -503,7 +503,7 @@ jobs:
         continue-on-error: true
         uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
         with:
-          cosign-release: v3.1.6
+          cosign-release: v3.1.7
 
       - name: Back off before cosign retry
         if: >-
@@ -519,7 +519,7 @@ jobs:
           && steps.cosign.outcome == 'failure'
         uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
         with:
-          cosign-release: v3.1.6
+          cosign-release: v3.1.7
 
       - name: Sign relabeled image
         if: steps.inflight.outputs.skip != 'true' && steps.decide.outputs.do_promote == 'true'
@@ -604,7 +604,7 @@ jobs:
 
       - name: Create release
         if: steps.inflight.outputs.skip != 'true' && steps.decide.outputs.do_promote == 'true'
-        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3
+        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3
         with:
           name: ${{ steps.notes.outputs.title }}
           tag_name: ${{ steps.notes.outputs.tag }}

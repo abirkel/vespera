@@ -397,7 +397,7 @@ jobs:
           # Installer v4.1.2, because v3.9.2 verifies the requested binary against a
           # detached cosign-linux-amd64.sig, and cosign 3.x releases no longer publish one
           # — curl exits 22 on the 404, so v3.9.2 simply cannot install any cosign 3.x.
-          cosign-release: v3.1.6
+          cosign-release: v3.1.7
 
       - name: Back off before cosign retry
         if: steps.cosign.outcome == 'failure'
@@ -407,7 +407,7 @@ jobs:
         if: steps.cosign.outcome == 'failure'
         uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
         with:
-          cosign-release: v3.1.6
+          cosign-release: v3.1.7
 
       - name: Verify upstream image signatures
         run: |
@@ -452,7 +452,7 @@ jobs:
         # v3.0.0 also changed `squash` to default true. Harmless here: buildah's --squash
         # only collapses the layers this build ADDS (base layers are untouched), this
         # Containerfile has just two RUNs, and the image is rechunked afterwards anyway.
-        uses: redhat-actions/buildah-build@719e3c40d8af9790c23eca13f7daa339f2867034 # v3.1.0
+        uses: redhat-actions/buildah-build@fe349219661724c38ee6c7c550cf888f5516b32e # v3.2.0
         with:
           containerfiles: ./Containerfile
           image: ${{ env.IMAGE_NAME }}
@@ -690,7 +690,7 @@ jobs:
       - name: Push to GHCR
         if: github.event_name != 'pull_request' && steps.changed.outputs.changed == 'true'
         id: push
-        uses: redhat-actions/push-to-registry@94ade333c38ecc0e60e94785125d9a52ca423b37 # v3.0.0
+        uses: redhat-actions/push-to-registry@8574edeb4472e7345a0730cd12948183718000d3 # v3.0.1
         with:
           image: ${{ steps.build.outputs.image }}
           tags: ${{ steps.build.outputs.tags }}
@@ -738,7 +738,7 @@ jobs:
       # not certificate".
       - name: Install ORAS
         if: github.event_name != 'pull_request' && steps.changed.outputs.changed == 'true'
-        uses: oras-project/setup-oras@ac735097e22fe643015b0d19645f7c9a69942128 # v2.0.4
+        uses: oras-project/setup-oras@7aaaa39a92a58d993bf61fb110ec1fe52ce4b965 # v2.0.5
 
       - name: Attach package manifest
         if: github.event_name != 'pull_request' && steps.changed.outputs.changed == 'true'
@@ -870,7 +870,7 @@ jobs:
           fetch-depth: 500
 
       - name: Install ORAS
-        uses: oras-project/setup-oras@ac735097e22fe643015b0d19645f7c9a69942128 # v2.0.4
+        uses: oras-project/setup-oras@7aaaa39a92a58d993bf61fb110ec1fe52ce4b965 # v2.0.5
 
       - name: Log in to GHCR with ORAS
         env:
@@ -898,7 +898,7 @@ jobs:
           echo "tag=${TAG}" >>"$GITHUB_OUTPUT"
 
       - name: Create release
-        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3
+        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3
         with:
           name: ${{ steps.notes.outputs.title }}
           tag_name: ${{ steps.notes.outputs.tag }}
